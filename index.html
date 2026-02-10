@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Will you be my ValenMINE?</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Caveat+Brush&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #fdf6f0;
+      overflow: hidden;
+      width: 100vw;
+      font-family: 'Caveat Brush', cursive;
+    }
+
+    body.scrollable {
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .scene {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ─── Heart Character ─── */
+    .heart-character {
+      position: absolute;
+      bottom: 18%;
+      width: 300px;
+      height: 400px;
+    }
+
+    #heart-left {
+      left: -320px;
+      z-index: 2;
+    }
+
+    #heart-right {
+      right: -320px;
+      z-index: 1;
+    }
+
+    /* Heart SVG body */
+    .heart-body {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px;
+      height: 270px;
+    }
+
+    .heart-body svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* ─── Face ─── */
+    .face {
+      position: absolute;
+      top: 105px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      opacity: 0;
+    }
+
+    .face.visible {
+      opacity: 1;
+      transition: opacity 0.5s ease;
+    }
+
+    .eyes {
+      display: flex;
+      gap: 32px;
+    }
+
+    .eye {
+      width: 11px;
+      height: 11px;
+      background: #2a1a1a;
+      border-radius: 50%;
+      transition: all 0.5s ease;
+    }
+
+    .heart-character.happy .eye {
+      width: 14px;
+      height: 7px;
+      border-radius: 7px 7px 0 0;
+    }
+
+    .smile {
+      width: 0;
+      height: 0;
+      margin-top: 8px;
+      opacity: 0;
+      transition: all 0.5s ease;
+    }
+
+    .heart-character.happy .smile {
+      width: 22px;
+      height: 11px;
+      border: 2.5px solid #2a1a1a;
+      border-top: none;
+      border-radius: 0 0 14px 14px;
+      opacity: 1;
+    }
+
+    /* Blush */
+    .blush {
+      position: absolute;
+      top: 125px;
+      width: 26px;
+      height: 16px;
+      background: rgba(255, 100, 120, 0.45);
+      border-radius: 50%;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    #heart-right .blush {
+      background: rgba(100, 150, 255, 0.35);
+    }
+
+    .blush-left { left: 72px; }
+    .blush-right { right: 72px; }
+
+    .heart-character.happy .blush,
+    .heart-character.hugging .blush {
+      opacity: 1;
+    }
+
+    /* ════════════ ARMS WITH ELBOW ════════════ */
+    .arm {
+      position: absolute;
+      top: 175px;
+      width: 45px;
+      height: 3px;
+      background: #2a1a1a;
+      border-radius: 2px;
+      z-index: 2;
+    }
+
+    .arm-left {
+      left: -5px;
+      transform-origin: right center;
+      transform: rotate(-30deg);
+    }
+
+    .arm-right {
+      right: -5px;
+      transform-origin: left center;
+      transform: rotate(30deg);
+    }
+
+    .forearm {
+      position: absolute;
+      width: 35px;
+      height: 3px;
+      background: #2a1a1a;
+      border-radius: 2px;
+    }
+
+    .arm-left .forearm {
+      left: -35px;
+      top: 0;
+      transform-origin: right center;
+      transform: rotate(0deg);
+    }
+
+    .arm-right .forearm {
+      right: -35px;
+      top: 0;
+      transform-origin: left center;
+      transform: rotate(0deg);
+    }
+
+    /* ─── Stick Figure Hand — 5 lines from one point like * ─── */
+    .hand {
+      position: absolute;
+      width: 0;
+      height: 0;
+    }
+
+    /* Hand sits at the END TIP of the forearm */
+    .arm-left .forearm .hand {
+      left: -1px;
+      top: 1px;
+    }
+
+    .arm-right .forearm .hand {
+      right: -1px;
+      top: 1px;
+    }
+
+    .stick-finger {
+      position: absolute;
+      width: 2px;
+      background: #2a1a1a;
+      border-radius: 1px;
+      left: -1px;
+      top: -1px;
+      transform-origin: center center;
+    }
+
+    /* All 5 radiate from the same center point, evenly spaced like a * */
+    .stick-finger:nth-child(1) { height: 10px; transform: rotate(0deg); }
+    .stick-finger:nth-child(2) { height: 10px; transform: rotate(36deg); }
+    .stick-finger:nth-child(3) { height: 10px; transform: rotate(72deg); }
+    .stick-finger:nth-child(4) { height: 10px; transform: rotate(108deg); }
+    .stick-finger:nth-child(5) { height: 10px; transform: rotate(144deg); }
+
+    /* ─── Legs ─── */
+    .leg {
+      position: absolute;
+      top: 255px;
+      width: 3px;
+      height: 65px;
+      background: #2a1a1a;
+      transform-origin: top center;
+      border-radius: 2px;
+    }
+
+    .leg-left  { left: 110px; }
+    .leg-right { right: 110px; }
+
+    .foot {
+      position: absolute;
+      bottom: -4px;
+      width: 16px;
+      height: 6px;
+      background: #2a1a1a;
+      border-radius: 0 0 8px 8px;
+      left: -6px;
+    }
+
+    /* ─── Message ─── */
+    .message {
+      position: absolute;
+      top: 5%;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .message.show {
+      animation: messageAppear 1.2s ease forwards;
+      pointer-events: auto;
+    }
+
+    .message-line1 {
+      font-size: clamp(2.2rem, 6vw, 5rem);
+      letter-spacing: 3px;
+      background: linear-gradient(135deg, #e8456b 0%, #f27a8f 30%, #e8456b 50%, #d63b5e 70%, #f0637d 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .message-line2 {
+      font-size: clamp(2.8rem, 8vw, 6.5rem);
+      letter-spacing: 4px;
+      margin-top: -10px;
+      background: linear-gradient(135deg, #f06449 0%, #f4866f 30%, #e8553f 50%, #f06449 70%, #f78a72 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .mine {
+      font-size: clamp(3.2rem, 9vw, 7.5rem);
+      text-transform: uppercase;
+    }
+
+    /* ─── Buttons ─── */
+    .buttons {
+      position: absolute;
+      bottom: 4%;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 40px;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      z-index: 50;
+    }
+
+    .buttons.show {
+      opacity: 1;
+    }
+
+    .btn {
+      font-family: 'Caveat Brush', cursive;
+      border: none;
+      background: none;
+      cursor: pointer;
+      letter-spacing: 2px;
+      transition: all 0.3s ease;
+      outline: none;
+      padding: 8px 16px;
+    }
+
+    .btn-yes {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      background: linear-gradient(135deg, #e8456b 0%, #f27a8f 30%, #e8456b 50%, #d63b5e 70%, #f0637d 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .btn-yes:hover {
+      filter: brightness(1.15);
+      transform: scale(1.05);
+    }
+
+    .btn-no {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      background: linear-gradient(135deg, #f06449 0%, #f4866f 30%, #e8553f 50%, #f06449 70%, #f78a72 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .btn-no:hover {
+      filter: brightness(1.15);
+    }
+
+    /* Yes button pulse */
+    @keyframes yesGlow {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+
+    .btn-yes.pulse {
+      animation: yesGlow 2s ease infinite;
+    }
+
+    /* Yes clicked */
+    .btn-yes.clicked {
+      transform: scale(1.3);
+    }
+
+    /* ─── Gift Selection Page ─── */
+    .gift-page {
+      width: 100vw;
+      min-height: 100vh;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, #fdf6f0 0%, #fff0f5 50%, #f0f4ff 100%);
+      padding: 60px 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .gift-page.active {
+      display: flex;
+    }
+
+    .gift-page::before {
+      content: '';
+      position: absolute;
+      top: -50px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 200px;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, #e8456b, #5a9ae8, transparent);
+      border-radius: 2px;
+    }
+
+    .gift-title {
+      font-size: clamp(2.4rem, 7vw, 5rem);
+      text-align: center;
+      margin-bottom: 50px;
+      background: linear-gradient(135deg, #e8456b 0%, #f27a8f 30%, #e8456b 50%, #d63b5e 70%, #f0637d 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 0.8s ease;
+    }
+
+    .gift-title.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .gift-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      max-width: 700px;
+      width: 100%;
+      opacity: 0;
+      transform: translateY(40px);
+      transition: all 0.8s ease 0.3s;
+    }
+
+    .gift-grid.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .gift-card {
+      background: white;
+      border-radius: 20px;
+      padding: 28px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.35s ease;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+      border: 2px solid transparent;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .gift-card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: linear-gradient(135deg, rgba(232,69,107,0.05), rgba(90,154,232,0.05));
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .gift-card:hover {
+      transform: translateY(-6px) scale(1.03);
+      box-shadow: 0 12px 35px rgba(232, 69, 107, 0.15);
+      border-color: #f0a0b8;
+    }
+
+    .gift-card:hover::after {
+      opacity: 1;
+    }
+
+    .gift-card.selected {
+      border-color: #e8456b;
+      background: linear-gradient(135deg, #fff5f7, #fff);
+      box-shadow: 0 8px 30px rgba(232, 69, 107, 0.25);
+      transform: scale(1.05);
+    }
+
+    .gift-emoji {
+      font-size: 2.8rem;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .gift-label {
+      font-family: 'Caveat Brush', cursive;
+      font-size: 1.4rem;
+      background: linear-gradient(135deg, #f06449 0%, #f4866f 30%, #e8553f 50%, #f06449 70%, #f78a72 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      position: relative;
+      z-index: 1;
+    }
+
+    .gift-confirm {
+      margin-top: 40px;
+      font-family: 'Caveat Brush', cursive;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      padding: 8px 16px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      opacity: 0;
+      transform: translateY(20px);
+      pointer-events: none;
+      letter-spacing: 2px;
+      background: linear-gradient(135deg, #e8456b 0%, #f27a8f 30%, #e8456b 50%, #d63b5e 70%, #f0637d 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .gift-confirm.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .gift-confirm:hover {
+      filter: brightness(1.15);
+      transform: scale(1.05);
+    }
+
+    /* ─── Surprise Page ─── */
+    .surprise-page {
+      width: 100vw;
+      min-height: 100vh;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, #f0f4ff 0%, #fff0f5 40%, #fdf6f0 100%);
+      padding: 60px 20px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .surprise-page.active {
+      display: flex;
+    }
+
+    .surprise-badge {
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      margin-bottom: 30px;
+      opacity: 0;
+      transform: scale(0);
+      transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      background: linear-gradient(135deg, #f06449 0%, #f4866f 30%, #e8553f 50%, #f06449 70%, #f78a72 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .surprise-badge.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .surprise-title {
+      font-size: clamp(2.6rem, 8vw, 5.5rem);
+      background: linear-gradient(135deg, #e8456b 0%, #f27a8f 30%, #e8456b 50%, #d63b5e 70%, #f0637d 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 20px;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 0.8s ease 0.3s;
+    }
+
+    .surprise-title.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .surprise-number {
+      font-size: clamp(3rem, 10vw, 7rem);
+      background: linear-gradient(135deg, #f06449 0%, #f4866f 30%, #e8553f 50%, #f06449 70%, #f78a72 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin: 10px 0;
+      opacity: 0;
+      transform: scale(0.5);
+      transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.6s;
+    }
+
+    .surprise-number.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .surprise-detail {
+      font-size: clamp(1.8rem, 5vw, 3.5rem);
+      background: linear-gradient(135deg, #e8456b 0%, #f27a8f 30%, #e8456b 50%, #d63b5e 70%, #f0637d 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-top: 10px;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.8s ease 0.9s;
+    }
+
+    .surprise-detail.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .surprise-date {
+      font-size: clamp(2rem, 6vw, 4rem);
+      margin-top: 25px;
+      background: linear-gradient(135deg, #5a9ae8, #7eb8ff, #4585d6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.8s ease 1.2s;
+    }
+
+    .surprise-date.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Floating hearts */
+    .floating-hearts {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 1s ease;
+    }
+    .floating-hearts.show { opacity: 1; }
+
+    .mini-heart {
+      position: absolute;
+      font-size: 1.5rem;
+      opacity: 0;
+      animation: floatUp 3s ease-in infinite;
+    }
+
+    /* Sparkles */
+    .sparkle-container {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.5s;
+    }
+    .sparkle-container.show { opacity: 1; }
+
+    .sparkle {
+      position: absolute;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      animation: sparkle 1.5s ease-in-out infinite;
+    }
+
+    /* Burst hearts */
+    .burst-heart {
+      position: absolute;
+      font-size: 1.6rem;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .burst-heart.animate {
+      animation: burstOut 1.2s ease-out forwards;
+    }
+
+    /* ════════════ KEYFRAMES ════════════ */
+
+    @keyframes messageAppear {
+      0%   { opacity: 0; transform: translateX(-50%) scale(0.4) translateY(20px); }
+      60%  { opacity: 1; transform: translateX(-50%) scale(1.08) translateY(0); }
+      100% { opacity: 1; transform: translateX(-50%) scale(1) translateY(0); }
+    }
+
+    @keyframes floatUp {
+      0%   { transform: translateY(0) rotate(0deg) scale(1); opacity: 0.7; }
+      100% { transform: translateY(-100vh) rotate(360deg) scale(0.3); opacity: 0; }
+    }
+
+    @keyframes sparkle {
+      0%, 100% { opacity: 0; transform: scale(0); }
+      50%      { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes burstOut {
+      0%   { opacity: 1; transform: translate(0, 0) scale(0.5); }
+      100% { opacity: 0; transform: var(--burst-dir) scale(1.3); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- SVG Filters -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <filter id="painted" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="4" seed="8" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G" result="displaced"/>
+      <feGaussianBlur in="displaced" stdDeviation="0.3" result="blurred"/>
+      <feComposite in="blurred" in2="SourceGraphic" operator="atop"/>
+    </filter>
+  </defs>
+</svg>
+
+<div class="scene" id="scene">
+
+  <div class="floating-hearts" id="floatingHearts"></div>
+  <div class="sparkle-container" id="sparkles"></div>
+
+  <div class="message" id="message">
+ 
+    <div class="message-line2">will you be my valen<span class="mine">MINE</span>?</div>
+  </div>
+
+  <div class="buttons" id="buttons">
+    <button class="btn btn-yes" id="btnYes">Yes!</button>
+    <button class="btn btn-no" id="btnNo">No</button>
+  </div>
+
+  <!-- ♥ Left Heart (PINK) — 3D look with multiple gradient layers -->
+  <div class="heart-character" id="heart-left">
+    <div class="heart-body">
+      <svg viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- Base gradient for 3D depth -->
+          <radialGradient id="pinkBase" cx="50%" cy="45%" r="55%">
+            <stop offset="0%" stop-color="#ff9ec5"/>
+            <stop offset="40%" stop-color="#e8456b"/>
+            <stop offset="75%" stop-color="#c93558"/>
+            <stop offset="100%" stop-color="#9e2040"/>
+          </radialGradient>
+          <!-- Highlight / shine spot -->
+          <radialGradient id="pinkShine" cx="38%" cy="28%" r="25%">
+            <stop offset="0%" stop-color="rgba(255,255,255,0.6)"/>
+            <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+          </radialGradient>
+          <!-- Second subtle highlight -->
+          <radialGradient id="pinkShine2" cx="68%" cy="30%" r="20%">
+            <stop offset="0%" stop-color="rgba(255,255,255,0.35)"/>
+            <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+          </radialGradient>
+          <!-- Bottom shadow for roundness -->
+          <radialGradient id="pinkShadow" cx="50%" cy="75%" r="40%">
+            <stop offset="0%" stop-color="rgba(120,20,40,0.3)"/>
+            <stop offset="100%" stop-color="rgba(120,20,40,0)"/>
+          </radialGradient>
+        </defs>
+        <!-- Base shape -->
+        <path d="M60 95 C60 95, 10 65, 10 35 C10 15, 30 5, 45 5 C53 5, 58 10, 60 18 C62 10, 67 5, 75 5 C90 5, 110 15, 110 35 C110 65, 60 95, 60 95Z"
+              fill="url(#pinkBase)" filter="url(#painted)"/>
+        <!-- Highlight layer 1 -->
+        <path d="M60 95 C60 95, 10 65, 10 35 C10 15, 30 5, 45 5 C53 5, 58 10, 60 18 C62 10, 67 5, 75 5 C90 5, 110 15, 110 35 C110 65, 60 95, 60 95Z"
+              fill="url(#pinkShine)"/>
+        <!-- Highlight layer 2 -->
+        <path d="M60 95 C60 95, 10 65, 10 35 C10 15, 30 5, 45 5 C53 5, 58 10, 60 18 C62 10, 67 5, 75 5 C90 5, 110 15, 110 35 C110 65, 60 95, 60 95Z"
+              fill="url(#pinkShine2)"/>
+        <!-- Shadow layer -->
+        <path d="M60 95 C60 95, 10 65, 10 35 C10 15, 30 5, 45 5 C53 5, 58 10, 60 18 C62 10, 67 5, 75 5 C90 5, 110 15, 110 35 C110 65, 60 95, 60 95Z"
+              fill="url(#pinkShadow)"/>
+        <!-- Edge rim light -->
+        <path d="M60 95 C60 95, 10 65, 10 35 C10 15, 30 5, 45 5 C53 5, 58 10, 60 18 C62 10, 67 5, 75 5 C90 5, 110 15, 110 35 C110 65, 60 95, 60 95Z"
+              fill="none" stroke="rgba(255,200,220,0.3)" stroke-width="1.5"/>
+      </svg>
+      <div class="face" id="face-left">
+        <div class="eyes">
+          <div class="eye"></div>
+          <div class="eye"></div>
+        </div>
+        <div class="smile"></div>
+      </div>
+      <div class="blush blush-left"></div>
+      <div class="blush blush-right"></div>
+    </div>
+
+    <div class="arm arm-left">
+      <div class="forearm">
+        <div class="hand">
+          <div class="stick-finger"></div><div class="stick-finger"></div>
+          <div class="stick-finger"></div><div class="stick-finger"></div>
+          <div class="stick-finger"></div>
+        </div>
+      </div>
+    </div>
+    <div class="arm arm-right">
+      <div class="forearm">
+        <div class="hand">
+          <div class="stick-finger"></div><div class="stick-finger"></div>
+          <div class="stick-finger"></div><div class="stick-finger"></div>
+          <div class="stick-finger"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="leg leg-left"><div class="foot"></div></div>
+    <div class="leg leg-right"><div class="foot"></div></div>
+  </div>
+
+  <!-- 💙 Right Heart (BLUE) — 3D look -->
+  <div class="heart-character" id="heart-right">
+    <div class="heart-body">
+      <svg viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="blueBase" cx="50%" cy="45%" r="55%">
+            <stop offset="0%" stop-color="#a8d4ff"/>
+            <stop offset="40%" stop-color="#4a8ad6"/>
+            <stop offset="75%" stop-color="#3468b8"/>
+            <stop offset="100%" stop-color="#1e4a8a"/>
+          </radialGradient>
+          <radialGradient id="blueShine" cx="38%" cy="28%" r="25%">
+            <stop offset="0%" stop-color="rgba(255,255,255,0.55)"/>
+            <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+          </radialGradient>
+          <radialGradient id="blueShine2" cx="68%" cy="30%" r="20%">
+            <stop offset="0%" stop-color="rgba(255,255,255,0.3)"/>
+            <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+          </radialGradient>
+          <radialGradient id="blueShadow" cx="50%" cy="75%" r="40%">
+            <stop offset="0%" stop-color="rgba(15,30,80,0.3)"/>
+            <stop offset="100%" stop-color="rgba(15,30,80,0)"/>
+          </radialGradient>
+        </defs>
+        <path d="M60 95 C60 95, 10 65, 10 35 C10 15, 30 5, 45 5 C53 5, 58 10, 60 18 C62 10, 67 5, 75 5 C90 5, 110 15, 110 35 C110 65, 60 95, 60 95Z"
+              fill="url(#blueBase)" filter="url(#painted)"/>
+        <path d="M60 95 C60 95, 10 65, 10 35 C10 15, 30 5, 45 5 C53 5, 58 10, 60 18 C62 10, 67 5, 75 5 C90 5, 110 15, 110 35 C110 65, 60 95, 60 95Z"
+              fill="url(#blueShine)"/>
+        <path d="M60 95 C60 95, 10 65, 10 35 C10 15, 30 5, 45 5 C53 5, 58 10, 60 18 C62 10, 67 5, 75 5 C90 5, 110 15, 110 35 C110 65, 60 95, 60 95Z"
+              fill="url(#blueShine2)"/>
+        <path d="M60 95 C60 95, 10 65, 10 35 C10 15, 30 5, 45 5 C53 5, 58 10, 60 18 C62 10, 67 5, 75 5 C90 5, 110 15, 110 35 C110 65, 60 95, 60 95Z"
+              fill="url(#blueShadow)"/>
+        <path d="M60 95 C60 95, 10 65, 10 35 C10 15, 30 5, 45 5 C53 5, 58 10, 60 18 C62 10, 67 5, 75 5 C90 5, 110 15, 110 35 C110 65, 60 95, 60 95Z"
+              fill="none" stroke="rgba(180,210,255,0.3)" stroke-width="1.5"/>
+      </svg>
+      <div class="face" id="face-right">
+        <div class="eyes">
+          <div class="eye"></div>
+          <div class="eye"></div>
+        </div>
+        <div class="smile"></div>
+      </div>
+      <div class="blush blush-left"></div>
+      <div class="blush blush-right"></div>
+    </div>
+
+    <div class="arm arm-left">
+      <div class="forearm">
+        <div class="hand">
+          <div class="stick-finger"></div><div class="stick-finger"></div>
+          <div class="stick-finger"></div><div class="stick-finger"></div>
+          <div class="stick-finger"></div>
+        </div>
+      </div>
+    </div>
+    <div class="arm arm-right">
+      <div class="forearm">
+        <div class="hand">
+          <div class="stick-finger"></div><div class="stick-finger"></div>
+          <div class="stick-finger"></div><div class="stick-finger"></div>
+          <div class="stick-finger"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="leg leg-left"><div class="foot"></div></div>
+    <div class="leg leg-right"><div class="foot"></div></div>
+  </div>
+
+</div>
+
+<!-- ─── Page 2: Gift Selection ─── -->
+<div class="gift-page" id="giftPage">
+  <div class="gift-title" id="giftTitle">Now tell me, what do you want? 🎁</div>
+  <div class="gift-grid" id="giftGrid">
+    <div class="gift-card" data-gift="PS5 Games">
+
+      <span class="gift-label">PS5 Games</span>
+    </div>
+    <div class="gift-card" data-gift="Shirt">
+      
+      <span class="gift-label">Shirt</span>
+    </div>
+    <div class="gift-card" data-gift="Shoes">
+
+      <span class="gift-label">Shoes</span>
+    </div>
+    <div class="gift-card" data-gift="Watch">
+
+      <span class="gift-label">Watch</span>
+    </div>
+    <div class="gift-card" data-gift="More Perfumes">
+
+      <span class="gift-label"> Perfume</span>
+      
+    </div>
+  </div>
+  <button class="gift-confirm" id="giftConfirm">That's my pick!</button>
+</div>
+
+<!-- ─── Page 3: Surprise ─── -->
+<div class="surprise-page" id="surprisePage">
+  <div class="surprise-badge" id="surpriseBadge">Guess what! You girlfrind already picked your gift!</div>
+  <div class="surprise-title" id="surpriseTitle">But! You got!!</div>
+  <div class="surprise-number" id="surpriseNumber">10,387,476,108,760</div>
+  <div class="surprise-detail" id="surpriseDetail">kisses and cuddles</div>
+  <div class="surprise-date" id="surpriseDate">& a surprise date at your gf's place 💗</div>
+</div>
+
+<script>
+  const HL = document.getElementById('heart-left');
+  const HR = document.getElementById('heart-right');
+  const msg = document.getElementById('message');
+  const floats = document.getElementById('floatingHearts');
+  const sparks = document.getElementById('sparkles');
+  const scene = document.getElementById('scene');
+  const btnYes = document.getElementById('btnYes');
+  const btnNo = document.getElementById('btnNo');
+  const buttons = document.getElementById('buttons');
+  const giftPage = document.getElementById('giftPage');
+  const giftTitle = document.getElementById('giftTitle');
+  const giftGrid = document.getElementById('giftGrid');
+  const giftConfirm = document.getElementById('giftConfirm');
+  const surprisePage = document.getElementById('surprisePage');
+
+  let yesScale = 1.0; // Yes button grows each time No escapes
+  let selectedGift = null;
+
+  // ═══════════════════════════════════════════
+  //  JAVASCRIPT-DRIVEN ANIMATION (smooth, lifelike)
+  // ═══════════════════════════════════════════
+
+  const WALK_DURATION = 3200; // ms to walk in
+  const FPS_INTERVAL = 1000 / 60;
+
+  let startTime = null;
+  let phase = 'walking'; // walking → met → hugging → happy → facescreen → message
+
+  // Positions
+  const endLeftX = window.innerWidth / 2 - 310;
+  const endRightX = window.innerWidth / 2 - 310;
+
+  function lerp(a, b, t) { return a + (b - a) * Math.min(1, Math.max(0, t)); }
+  function easeInOut(t) { return t < 0.5 ? 2*t*t : -1+(4-2*t)*t; }
+
+  // Show faces after a beat
+  setTimeout(() => {
+    document.getElementById('face-left').classList.add('visible');
+    document.getElementById('face-right').classList.add('visible');
+  }, 1500);
+
+  function animate(timestamp) {
+    if (!startTime) startTime = timestamp;
+    const elapsed = timestamp - startTime;
+
+    if (phase === 'walking') {
+      const t = easeInOut(Math.min(elapsed / WALK_DURATION, 1));
+      const leftX = lerp(-320, endLeftX, t);
+      const rightX = lerp(-320, endRightX, t);
+
+      // Natural walking: body bounces up and down, slight sway
+      const walkCycle = elapsed * 0.008; // speed of walk cycle
+      const bounce = Math.abs(Math.sin(walkCycle * Math.PI)) * 8;
+      const sway = Math.sin(walkCycle * Math.PI) * 2;
+
+      // Leg swing (alternating)
+      const legAngle = Math.sin(walkCycle * Math.PI) * 25;
+
+      // Arm swing (opposite to legs, natural)
+      const armAngle = Math.sin(walkCycle * Math.PI) * 20;
+
+      // Apply to left heart
+      HL.style.left = leftX + 'px';
+      HL.style.transform = `translateY(${-bounce}px) rotate(${sway}deg)`;
+
+      setLimb(HL, '.leg-left', legAngle);
+      setLimb(HL, '.leg-right', -legAngle);
+      setLimb(HL, '.arm-left', -armAngle - 30, 'right center');
+      setLimb(HL, '.arm-right', armAngle + 30, 'left center');
+
+      // Apply to right heart
+      HR.style.right = rightX + 'px';
+      HR.style.transform = `translateY(${-bounce}px) rotate(${-sway}deg)`;
+
+      setLimb(HR, '.leg-left', -legAngle);
+      setLimb(HR, '.leg-right', legAngle);
+      setLimb(HR, '.arm-left', armAngle - 30, 'right center');
+      setLimb(HR, '.arm-right', -armAngle + 30, 'left center');
+
+      if (t >= 1) {
+        phase = 'met';
+        phaseStart = timestamp;
+
+        // Stop at rest position
+        HL.style.transform = 'translateY(0) rotate(0deg)';
+        HR.style.transform = 'translateY(0) rotate(0deg)';
+        setLimb(HL, '.leg-left', 0);
+        setLimb(HL, '.leg-right', 0);
+        setLimb(HR, '.leg-left', 0);
+        setLimb(HR, '.leg-right', 0);
+        setLimb(HL, '.arm-left', -30, 'right center');
+        setLimb(HL, '.arm-right', 30, 'left center');
+        setLimb(HR, '.arm-left', -30, 'right center');
+        setLimb(HR, '.arm-right', 30, 'left center');
+      }
+    }
+
+    else if (phase === 'met') {
+      const dt = timestamp - phaseStart;
+
+      // Little bounce of excitement
+      const bounce = Math.sin(dt * 0.015) * 10 * Math.max(0, 1 - dt/500);
+      HL.style.transform = `translateY(${-Math.abs(bounce)}px) scale(${1 + Math.abs(bounce)*0.005})`;
+      HR.style.transform = `translateY(${-Math.abs(bounce)}px) scale(${1 + Math.abs(bounce)*0.005})`;
+
+      if (dt > 600) {
+        phase = 'hugging';
+        phaseStart = timestamp;
+        HL.classList.add('hugging');
+        HR.classList.add('hugging');
+        createBurstHearts();
+      }
+    }
+
+    else if (phase === 'hugging') {
+      const dt = timestamp - phaseStart;
+      const t = easeInOut(Math.min(dt / 800, 1));
+
+      // Lean toward each other
+      const tilt = lerp(0, 14, t);
+      const slideIn = lerp(0, 30, t);
+      HL.style.transform = `rotate(${tilt}deg) translateX(${slideIn}px)`;
+      HR.style.transform = `rotate(${-tilt}deg) translateX(${-slideIn}px)`;
+
+      // Arms fold around each other — like a real hug!
+      // Left heart: right arm reaches over, forearm bends down around partner
+      const innerArm = lerp(30, 60, t);
+      const innerForearm = lerp(0, 90, t);
+      const outerArm = lerp(-30, -50, t);
+      const outerForearm = lerp(0, 70, t);
+
+      setLimb(HL, '.arm-right', innerArm, 'left center');
+      setForearm(HL, '.arm-right .forearm', innerForearm, 'left center');
+      setLimb(HL, '.arm-left', outerArm, 'right center');
+      setForearm(HL, '.arm-left .forearm', -outerForearm, 'right center');
+
+      // Right heart: mirror
+      setLimb(HR, '.arm-left', -innerArm, 'right center');
+      setForearm(HR, '.arm-left .forearm', -innerForearm, 'right center');
+      setLimb(HR, '.arm-right', -outerArm, 'left center');
+      setForearm(HR, '.arm-right .forearm', outerForearm, 'left center');
+
+      if (dt > 1200) {
+        phase = 'happy';
+        phaseStart = timestamp;
+        HL.classList.add('happy');
+        HR.classList.add('happy');
+      }
+    }
+
+    else if (phase === 'happy') {
+      const dt = timestamp - phaseStart;
+
+      // Joyful little bounces together while hugging
+      const joyBounce = Math.sin(dt * 0.012) * 12 * Math.max(0, 1 - dt / 2500);
+      const baseTilt = 14;
+      const baseSlide = 30;
+      HL.style.transform = `rotate(${baseTilt}deg) translateX(${baseSlide}px) translateY(${-Math.abs(joyBounce)}px)`;
+      HR.style.transform = `rotate(${-baseTilt}deg) translateX(${-baseSlide}px) translateY(${-Math.abs(joyBounce)}px)`;
+
+      if (dt > 2000) {
+        phase = 'facescreen';
+        phaseStart = timestamp;
+        HL.classList.remove('hugging');
+        HR.classList.remove('hugging');
+        createSparkles();
+        sparks.classList.add('show');
+      }
+    }
+
+    else if (phase === 'facescreen') {
+      const dt = timestamp - phaseStart;
+      const t = easeInOut(Math.min(dt / 700, 1));
+
+      // Turn back to face screen, stay close
+      const tilt = lerp(14, 0, t);
+      const slideIn = lerp(30, 18, t);
+      HL.style.transform = `rotate(${tilt}deg) translateX(${slideIn}px)`;
+      HR.style.transform = `rotate(${-tilt}deg) translateX(${-slideIn}px)`;
+
+      // Arms relax — inner arms still together (holding hands), outer arms wave
+      const innerArm = lerp(60, 40, t);
+      const innerForearm = lerp(90, 30, t);
+      const outerArm = lerp(-50, -25, t);
+      const outerForearm = lerp(70, 10, t);
+
+      setLimb(HL, '.arm-right', innerArm, 'left center');
+      setForearm(HL, '.arm-right .forearm', innerForearm, 'left center');
+      setLimb(HL, '.arm-left', outerArm, 'right center');
+      setForearm(HL, '.arm-left .forearm', -outerForearm, 'right center');
+
+      setLimb(HR, '.arm-left', -innerArm, 'right center');
+      setForearm(HR, '.arm-left .forearm', -innerForearm, 'right center');
+      setLimb(HR, '.arm-right', -outerArm, 'left center');
+      setForearm(HR, '.arm-right .forearm', outerForearm, 'left center');
+
+      if (dt > 900) {
+        phase = 'showmsg';
+        phaseStart = timestamp;
+        msg.classList.add('show');
+      }
+    }
+
+    else if (phase === 'showmsg') {
+      const dt = timestamp - phaseStart;
+      if (dt > 500 && !floats.classList.contains('show')) {
+        createFloatingHearts();
+        floats.classList.add('show');
+      }
+
+      // Show buttons after message is visible
+      if (dt > 1400 && !buttons.classList.contains('show')) {
+        buttons.classList.add('show');
+        btnYes.classList.add('pulse');
+      }
+
+      // Gentle idle sway while showing message
+      const idle = Math.sin(timestamp * 0.002) * 3;
+      HL.style.transform = `translateX(18px) rotate(${idle}deg)`;
+      HR.style.transform = `translateX(-18px) rotate(${-idle}deg)`;
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  let phaseStart = 0;
+  requestAnimationFrame(animate);
+
+  // ─── Helpers ───
+
+  function setLimb(parent, selector, angle, origin) {
+    const el = parent.querySelector(selector);
+    if (el) {
+      el.style.transform = `rotate(${angle}deg)`;
+      if (origin) el.style.transformOrigin = origin;
+    }
+  }
+
+  function setForearm(parent, selector, angle, origin) {
+    const el = parent.querySelector(selector);
+    if (el) {
+      el.style.transform = `rotate(${angle}deg)`;
+      if (origin) el.style.transformOrigin = origin;
+    }
+  }
+
+  function createFloatingHearts() {
+    const colors = ['#e8456b', '#f0537a', '#ff6b9d', '#5a9ae8', '#4585d6', '#7eb8ff'];
+    for (let i = 0; i < 35; i++) {
+      const h = document.createElement('div');
+      h.classList.add('mini-heart');
+      h.innerHTML = '♥';
+      h.style.left = Math.random() * 100 + '%';
+      h.style.bottom = '-20px';
+      h.style.animationDelay = Math.random() * 5 + 's';
+      h.style.animationDuration = (3 + Math.random() * 4) + 's';
+      h.style.fontSize = (0.8 + Math.random() * 1.8) + 'rem';
+      h.style.color = colors[Math.floor(Math.random() * colors.length)];
+      floats.appendChild(h);
+    }
+  }
+
+  function createSparkles() {
+    const cx = window.innerWidth / 2;
+    const cy = window.innerHeight * 0.5;
+    for (let i = 0; i < 16; i++) {
+      const s = document.createElement('div');
+      s.classList.add('sparkle');
+      const a = (i / 16) * Math.PI * 2;
+      const r = 130 + Math.random() * 60;
+      s.style.left = (cx + Math.cos(a) * r) + 'px';
+      s.style.top = (cy + Math.sin(a) * r) + 'px';
+      s.style.animationDelay = (Math.random() * 1.5) + 's';
+      s.style.background = ['#ffd700', '#ff69b4', '#87ceeb'][Math.floor(Math.random() * 3)];
+      sparks.appendChild(s);
+    }
+  }
+
+  function createBurstHearts() {
+    const cx = window.innerWidth / 2;
+    const cy = window.innerHeight * 0.45;
+    const emojis = ['♥', '❤', '💕', '💗', '✨'];
+    const colors = ['#e8456b', '#ff6b9d', '#5a9ae8', '#7eb8ff', '#ff4081'];
+    for (let i = 0; i < 14; i++) {
+      const bh = document.createElement('div');
+      bh.classList.add('burst-heart');
+      bh.innerHTML = emojis[Math.floor(Math.random() * emojis.length)];
+      bh.style.color = colors[Math.floor(Math.random() * colors.length)];
+      bh.style.left = cx + 'px';
+      bh.style.top = cy + 'px';
+      const a = (i / 14) * Math.PI * 2;
+      const d = 80 + Math.random() * 80;
+      bh.style.setProperty('--burst-dir', `translate(${Math.cos(a)*d}px, ${Math.sin(a)*d}px)`);
+      scene.appendChild(bh);
+      requestAnimationFrame(() => bh.classList.add('animate'));
+      setTimeout(() => bh.remove(), 1400);
+    }
+  }
+
+  // ─── Button Logic ───
+
+  // YES button → scroll to gift page!
+  btnYes.addEventListener('click', () => {
+    btnYes.classList.remove('pulse');
+    btnYes.classList.add('clicked');
+    btnYes.textContent = 'YAAAY!';
+    btnNo.style.display = 'none';
+
+    // Burst of hearts
+    createBurstHearts();
+    createBurstHearts();
+
+    // Enable scrolling and smooth scroll to gift page
+    setTimeout(() => {
+      giftPage.classList.add('active');
+      document.body.classList.add('scrollable');
+      void document.body.offsetHeight;
+
+      setTimeout(() => {
+        giftPage.scrollIntoView({ behavior: 'smooth' });
+
+        // Animate gift page elements in once scrolled
+        setTimeout(() => {
+          giftTitle.classList.add('visible');
+          setTimeout(() => giftGrid.classList.add('visible'), 200);
+        }, 800);
+      }, 50);
+    }, 1000);
+  });
+
+  // NO button → escapes the cursor!
+  btnNo.addEventListener('mouseover', escapeNo);
+  btnNo.addEventListener('touchstart', escapeNo, { passive: true });
+  btnNo.addEventListener('focus', escapeNo);
+
+  function escapeNo() {
+    // Grow the Yes button each time
+    yesScale += 0.15;
+    btnYes.style.transform = `scale(${yesScale})`;
+    btnYes.style.fontSize = (2.2 + (yesScale - 1) * 0.8) + 'rem';
+
+    // Move the No button to a random position within the message area
+    const msgRect = msg.getBoundingClientRect();
+    const btnRect = btnNo.getBoundingClientRect();
+
+    // Get viewport bounds and keep it on screen
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const pad = 20;
+
+    let newX, newY;
+    let attempts = 0;
+    do {
+      newX = pad + Math.random() * (vw - btnRect.width - pad * 2);
+      newY = pad + Math.random() * (vh - btnRect.height - pad * 2);
+      attempts++;
+    } while (attempts < 20 && isNearYes(newX, newY, btnRect));
+
+    btnNo.style.position = 'fixed';
+    btnNo.style.left = newX + 'px';
+    btnNo.style.top = newY + 'px';
+    btnNo.style.right = 'auto';
+    btnNo.style.zIndex = '200';
+    btnNo.style.transition = 'left 0.3s ease, top 0.3s ease';
+
+    // Make No shrink a tiny bit each time
+    const currentNoScale = parseFloat(btnNo.dataset.scale || '1');
+    const newNoScale = Math.max(0.5, currentNoScale - 0.05);
+    btnNo.dataset.scale = newNoScale;
+    btnNo.style.transform = `scale(${newNoScale})`;
+  }
+
+  function isNearYes(x, y, btnRect) {
+    const yesRect = btnYes.getBoundingClientRect();
+    const cx = x + btnRect.width / 2;
+    const cy = y + btnRect.height / 2;
+    const ycx = yesRect.left + yesRect.width / 2;
+    const ycy = yesRect.top + yesRect.height / 2;
+    const dist = Math.sqrt((cx - ycx) ** 2 + (cy - ycy) ** 2);
+    return dist < 120;
+  }
+
+  // ─── Gift Card Selection ───
+  const giftCards = document.querySelectorAll('.gift-card');
+  giftCards.forEach(card => {
+    card.addEventListener('click', () => {
+      giftCards.forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      selectedGift = card.dataset.gift;
+      giftConfirm.classList.add('visible');
+    });
+  });
+
+  // ─── Gift Confirm → Email + Scroll to Surprise ───
+  giftConfirm.addEventListener('click', () => {
+    if (!selectedGift) return;
+
+    giftConfirm.textContent = 'Sending... 💌';
+    giftConfirm.style.pointerEvents = 'none';
+
+    // Send email via FormSubmit
+    fetch('https://formsubmit.co/ajax/renuaakankshav@gmail.com', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        _subject: '💝 Valentine Gift Choice!',
+        gift: selectedGift,
+        message: 'Your valentine chose: ' + selectedGift + ' 🎁'
+      })
+    })
+    .then(() => {
+      giftConfirm.textContent = 'Sent! 💗';
+      scrollToSurprise();
+    })
+    .catch(() => {
+      // Even if email fails, proceed to surprise
+      giftConfirm.textContent = 'Done! 💗';
+      scrollToSurprise();
+    });
+  });
+
+  function scrollToSurprise() {
+    setTimeout(() => {
+      surprisePage.classList.add('active');
+      void surprisePage.offsetHeight;
+      surprisePage.scrollIntoView({ behavior: 'smooth' });
+
+      // Stagger the surprise elements in
+      setTimeout(() => {
+        document.getElementById('surpriseBadge').classList.add('visible');
+        setTimeout(() => document.getElementById('surpriseTitle').classList.add('visible'), 300);
+        setTimeout(() => document.getElementById('surpriseNumber').classList.add('visible'), 600);
+        setTimeout(() => document.getElementById('surpriseDetail').classList.add('visible'), 900);
+        setTimeout(() => document.getElementById('surpriseDate').classList.add('visible'), 1200);
+      }, 600);
+    }, 800);
+  }
+</script>
+
+</body>
+</html>
